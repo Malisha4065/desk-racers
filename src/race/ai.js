@@ -27,7 +27,7 @@ export function driveComputer(racer, race, dt) {
 function paceFor(racer, race) {
   const { level, player } = race;
   // Each car is a little different, so the field spreads out.
-  const own = level.pace * (1.02 - racer.slot * 0.012);
+  const own = level.pace * (race.track.data.rivalPace ?? 1) * (1.02 - racer.slot * 0.012);
   if (racer.finishTime !== null) return own * 0.8;
   const behind = Math.max(-1, Math.min(1, (player.progress.total - racer.progress.total) / 45));
   return own * (1 + (behind > 0 ? behind * level.catchUp : behind * level.easeOff));

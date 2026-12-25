@@ -5,7 +5,7 @@
 // itemDelay: longest wait before using a power-up, in seconds.
 export const DIFFICULTIES = {
   easy: { label: 'Easy', pace: 0.75, cornerGrip: 11.5, catchUp: 0.02, easeOff: 0.18, look: 0.55, boost: 0, itemDelay: 9, aim: 1.4 },
-  normal: { label: 'Normal', pace: 0.89, cornerGrip: 19, catchUp: 0.04, easeOff: 0.08, look: 0.85, boost: 0.03, itemDelay: 5, aim: 2.6 },
+  normal: { label: 'Normal', pace: 0.87, cornerGrip: 18, catchUp: 0.03, easeOff: 0.09, look: 0.85, boost: 0.03, itemDelay: 5, aim: 2.6 },
   hard: { label: 'Hard', pace: 0.955, cornerGrip: 24, catchUp: 0.05, easeOff: 0.04, look: 1.1, boost: 0.035, itemDelay: 2.5, aim: 4 },
 };
 

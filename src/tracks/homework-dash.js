@@ -16,6 +16,7 @@ export default {
   // Parts of the room whose light is baked again with this track's props.
   bakes: ['desk', 'window'],
   laps: 3,
+  rivalPace: 0.96, // The first track is for learning, so rivals take it easier.
   width: 6,
   // Falling this far below the road counts as falling off.
   fallDepth: 2.5,
