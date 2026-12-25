@@ -10,7 +10,7 @@ track: rulers are ramps, books are tunnels, pillows are jumps.
 
 | Stage | What | State |
 |---|---|---|
-| 1 | Driving test: whole room in plain blocks, one car on Track 1 | In progress |
+| 1 | Driving test: whole room in plain blocks, one car on Track 1 | Built and tested, waiting for feedback |
 | 2 | Racing: computer cars, laps, positions, boost, power-ups on Track 1. First .zip and private itch.io test | Not started |
 | 3 | Style sample in Blender: one car and one finished desk corner, for approval | Not started |
 | 4 | Track 1 finished: final models, baked lighting, effects, sound, start screen. First public release | Not started |
@@ -134,3 +134,14 @@ scroll the web page.
   100 m along X and 80 m along Z, with the floor at y = 0.
 - Blender runs headless and bakes on the CPU, so bake sizes and sample counts
   are kept modest.
+- Car feel: floaty and playful, with long drifts and plenty of air time.
+- Track 1 edges: pencils on the hardest corners only, open edges elsewhere.
+- Track 1 is about 230 m, or roughly 15 to 20 seconds a lap. The desk is
+  L-shaped and larger than a real one to fit it.
+- Track 1 shortcut: the gap behind the sticky note between the two book rows.
+  Moving danger: a marble rolling across the road after the book tunnel.
+- `src/race.js` runs the whole simulation without graphics, so `npm test` can
+  drive laps automatically.
+- The public release is built with `--mode release`, which leaves out F2 and F4.
+- The Stage 1 room is made of blocks in `src/room/room.js`. The same shapes stay
+  as the invisible collisions when Blender models replace the visuals.
