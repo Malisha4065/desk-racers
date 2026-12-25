@@ -1,0 +1,18 @@
+node_modules/
+dist/
+release/
+*.zip
+*.log
+.env
+.env.*
+*.pem
+*.key
+.claude/
+.vscode/
+.idea/
+.DS_Store
+# Blender backups and working previews
+*.blend1
+*.blend2
+__pycache__/
+/blender/out/
