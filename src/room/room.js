@@ -63,6 +63,8 @@ function desk() {
   out.push(
     box('notebook', [0, y + 0.2, -26.4], [9, 0.4, 6.4], C.white, 'paper', { rot: [0, 8, 0] }),
     box('eraser', [8, y + 0.6, -26], [3, 1.2, 1.6], '#e79aa8', 'plastic', { rot: [0, -25, 0] }),
+    box('pouch', [17.2, y + 0.7, -37.2], [4.2, 1.4, 2], '#4a8f86', 'fabric', { rot: [0, -12, 0] }),
+    box('crayon', [4.6, y + 0.28, -22.9], [0.56, 0.56, 2.4], '#d63a26', 'plastic', { rot: [0, 62, 0] }),
     cyl('pencil-cup', [-13.5, y + 2.5, -17.4], 2, 5, '#3fa7a0'),
     box('cup-pencil', [-14, y + 5, -17.7], [0.4, 7, 0.4], '#f2b134', 'wood', { rot: [8, 0, 9] }),
     box('cup-pencil', [-12.8, y + 5, -17], [0.4, 7, 0.4], '#e4572e', 'wood', { rot: [-9, 0, -7] }),
@@ -96,12 +98,17 @@ function bed() {
   ];
   for (const [x, z] of [[25, -5.5], [49, -5.5], [25, 38], [49, 38]]) out.push(box('bed-leg', [x, 3, z], [1.6, 6, 1.6], C.bedWood));
   // Blanket hills: pairs of slopes that meet at a ridge.
-  for (const [z, h] of [[2, 1.8], [12, 2.6]]) {
-    const run = 4.5, len = Math.hypot(run, h), a = Math.atan2(h, run) * 180 / Math.PI;
+  for (const [z, h] of [[2, 1.2], [12, 1.7]]) {
+    const run = 5, len = Math.hypot(run, h), a = Math.atan2(h, run) * 180 / Math.PI;
     out.push(
       box('blanket-hill', [37, 11.25 + h / 2 - 0.2, z - run / 2], [22, 0.4, len], C.blanketDark, 'mattress', { rot: [-a, 0, 0] }),
       box('blanket-hill', [37, 11.25 + h / 2 - 0.2, z + run / 2], [22, 0.4, len], C.blanketDark, 'mattress', { rot: [a, 0, 0] }),
     );
+  }
+  // The folded edge of the blanket: gentle slopes, so cars roll over it.
+  for (const [z0, y0, z1, y1] of [[21.4, 11.25, 23.2, 11.5], [23.2, 11.5, 25.6, 10.8]]) {
+    const len = Math.hypot(z1 - z0, y1 - y0), a = Math.atan2(y1 - y0, z1 - z0) * 180 / Math.PI;
+    out.push(box('blanket-fold', [37, (y0 + y1) / 2 - 0.1, (z0 + z1) / 2], [25, 0.2, len], C.blanket, 'fabric', { rot: [-a, 0, 0] }));
   }
   // Lost socks under the bed.
   for (const [x, z, r, c] of [[31, 4, 30, '#e4572e'], [42, 13, -50, '#8dbf5a'], [33, 24, 70, '#f2b134'], [44, 31, 10, '#4f7fb5']]) {
@@ -134,9 +141,10 @@ function bookshelf() {
 
 function floorThings() {
   const out = [
-    cyl('rug', [-2, 0.15, 16], 17, 0.3, C.rug, 'rug'),
-    cyl('rug-ring', [-2, 0.17, 16], 12, 0.3, C.rugLight, 'rug'),
-    cyl('rug-middle', [-2, 0.19, 16], 7, 0.3, C.rug, 'rug'),
+    // Wheels sink a little into the fluff, so these are lower than they look.
+    cyl('rug', [-2, 0.08, 16], 17, 0.16, C.rug, 'rug'),
+    cyl('rug-ring', [-2, 0.09, 16], 12, 0.18, C.rugLight, 'rug'),
+    cyl('rug-middle', [-2, 0.1, 16], 7, 0.2, C.rug, 'rug'),
   ];
   const blocks = [[-20, 30], [-16.5, 31], [-20, 34.5], [14, -20], [14.2, -16.4], [10.4, -20.3], [17, 30], [17, 33.6]];
   blocks.forEach(([x, z], i) => out.push(box('toy-block', [x, 1.6, z], [3.2, 3.2, 3.2], TOYS[i % TOYS.length], 'plastic', { rot: [0, (i * 23) % 40 - 20, 0] })));

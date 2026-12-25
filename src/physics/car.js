@@ -170,8 +170,17 @@ export class Car {
       const vn = this.vel.dot(_n);
       if (wasAir && vn < -1.5) this.landing = -vn;
       if (bounce > 0 && vn < -3.5) {
-        // Mattresses and pillows throw the car back up.
-        this.vel.addScaledVector(_n, -vn * (1 + bounce));
+        // Mattresses and pillows throw the car back up, never backwards: most
+        // of the forward speed is kept even when landing on a slope.
+        const x = this.vel.x, z = this.vel.z, before = Math.hypot(x, z);
+        this.vel.addScaledVector(_n, -vn);
+        const along = before > 0.1 ? (this.vel.x * x + this.vel.z * z) / before : 0;
+        if (along < before * 0.9) {
+          const k = (before * 0.9 - along) / Math.max(before, 0.1);
+          this.vel.x += x * k;
+          this.vel.z += z * k;
+        }
+        this.vel.y = Math.max(this.vel.y, 0) + Math.min(10, -vn * bounce);
       } else {
         const force = Math.max(0, push * t.springStrength / 4 - vn * t.springDamping * (count / 4));
         if (push > 0) this.vel.addScaledVector(_n, Math.min(force * dt, 6));

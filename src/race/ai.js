@@ -67,11 +67,11 @@ function chooseLane(racer, race) {
   return LANES[costs.indexOf(Math.min(...costs))];
 }
 
-// Straight enough to boost, with no jump coming up to overshoot.
+// Straight enough to boost, with no jump or bouncy ground coming up to overshoot.
 function clearRoad(track, s) {
   for (let d = 0; d < 34; d += 2) {
     const smp = track.sampleAt(s + d);
-    if (smp.gap || (d < 24 && Math.abs(smp.curvature) > 0.05)) return false;
+    if (smp.gap || smp.bouncy || (d < 24 && Math.abs(smp.curvature) > 0.05)) return false;
   }
   return true;
 }

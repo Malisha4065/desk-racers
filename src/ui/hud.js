@@ -19,8 +19,8 @@ function text(id) {
 }
 
 export class Hud {
-  constructor(race) {
-    this.race = race;
+  constructor() {
+    this.race = null; // Set when a track opens.
     this.lap = text('lap');
     this.time = text('time');
     this.best = text('best');
@@ -38,6 +38,7 @@ export class Hud {
     this.goUntil = 0;
     this.shownPlace = 0;
     this.shownItem = undefined;
+    $('place').hidden = $('item').hidden = !!this.race?.trial;
     this.message('');
   }
 
@@ -49,9 +50,10 @@ export class Hud {
   update() {
     const { race } = this, { player, progress, car } = race;
     this.speed(String(Math.round(Math.abs(car.speed) * 3.6)));
-    this.lap(race.autoReturn ? `Lap ${Math.min(race.laps, Math.max(1, progress.lap))}/${race.laps}` : 'Free driving');
-    this.time(clock(player.finishTime ?? race.raceTime));
-    this.best(progress.bestLap ? `Last ${clock(progress.lastLap)}   Best ${clock(progress.bestLap)}` : '');
+    this.lap(race.autoReturn ? race.trial ? `Lap ${Math.max(1, progress.lap)}` : `Lap ${Math.min(race.laps, Math.max(1, progress.lap))}/${race.laps}` : 'Free driving');
+    this.time(clock(race.trial ? progress.lapTime : player.finishTime ?? race.raceTime));
+    if (race.trial) this.best(race.trial.best ? `Ghost ${clock(race.trial.best.time)}${progress.lastLap ? `   Last ${clock(progress.lastLap)}` : ''}` : 'Set a first lap to get a ghost');
+    else this.best(progress.bestLap ? `Last ${clock(progress.lastLap)}   Best ${clock(progress.bestLap)}` : '');
     if (race.state === 'countdown') this.count(String(Math.max(1, Math.ceil(race.countdown))));
     else this.count(race.time < this.goUntil ? 'Go!' : '');
     if (player.place !== this.shownPlace) {

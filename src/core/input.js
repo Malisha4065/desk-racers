@@ -3,8 +3,9 @@ const HELD = {
   ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right',
   Space: 'drift', ShiftLeft: 'boost', ShiftRight: 'boost',
 };
-const PRESSED = { KeyC: 'camera', KeyR: 'restart', KeyP: 'pause', KeyE: 'powerup', F2: 'tuning', F3: 'stats', F4: 'freecam', Enter: 'enter' };
-const PAD_PRESSED = { 3: 'camera', 8: 'restart', 9: 'pause', 2: 'powerup', 0: 'confirm' };
+const PRESSED = { KeyC: 'camera', KeyR: 'restart', KeyP: 'pause', KeyE: 'powerup', KeyM: 'mute', F2: 'tuning', F3: 'stats', F4: 'freecam', Enter: 'enter' };
+const PAD_PRESSED = { 3: 'camera', 8: 'restart', 9: 'pause', 2: 'powerup', 0: 'confirm', 1: 'back', 12: 'go-up', 13: 'go-down', 14: 'go-left', 15: 'go-right' };
+const MENU_KEYS = { ArrowUp: 'go-up', ArrowDown: 'go-down', ArrowLeft: 'go-left', ArrowRight: 'go-right', Escape: 'escape' };
 // Keys the browser would otherwise use for scrolling, searching and so on.
 const BLOCK = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'F2', 'F3', 'F4']);
 const DEAD = 0.15;
@@ -19,12 +20,13 @@ export class Input {
     this.padDown = {};
     addEventListener('keydown', (e) => {
       const typing = e.target instanceof HTMLInputElement;
-      if (BLOCK.has(e.code) && !(e.target instanceof HTMLButtonElement && e.code === 'Space')) e.preventDefault();
-      if (typing && !e.code.startsWith('F')) e.target.blur();
+      const sliding = typing && (e.code === 'ArrowLeft' || e.code === 'ArrowRight');
+      if (!sliding && BLOCK.has(e.code) && !(e.target instanceof HTMLButtonElement && e.code === 'Space')) e.preventDefault();
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       this.codes.add(e.code);
       if (HELD[e.code]) this.keys.add(e.code);
       if (PRESSED[e.code] && !e.repeat) this.queue.push(PRESSED[e.code]);
+      if (MENU_KEYS[e.code] && !sliding) this.queue.push(MENU_KEYS[e.code]);
     });
     addEventListener('keyup', (e) => { this.keys.delete(e.code); this.codes.delete(e.code); });
     addEventListener('blur', () => { this.keys.clear(); this.codes.clear(); });

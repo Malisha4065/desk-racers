@@ -16,11 +16,15 @@ The 3D models are made by Blender 5.3 scripts. To rebuild them:
 node scripts/export-room.mjs             # measurements from the game
 blender/run.sh textures.py               # wood, paper, cloth, plastic
 blender/run.sh car.py                    # the toy car
-blender/run.sh desk_corner.py            # the finished desk corner
-blender/run.sh desk_light.py desk_corner # its baked light, also: wall_corner, reflection
+blender/run.sh car_low.py                # its lighter copy for far away
+blender/run.sh room.py                   # the whole bedroom
+blender/run.sh dangers.py                # cat's paw, ball of wool, sliding book
+blender/run.sh track.py homework-dash    # one track's road and props
+blender/run.sh light.py room floor       # baked light: scene, then zone
 ```
 
-While `npm run dev` is running, `/style.html` shows the style sample.
+Light belongs to one exact build of a model. After rebuilding the room or a
+track, bake the light of the zones that changed again.
 
 | Action | Keyboard | Gamepad |
 |---|---|---|

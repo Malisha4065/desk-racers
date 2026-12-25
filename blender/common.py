@@ -254,9 +254,16 @@ def render_preview(path, cam, target, lens=35, size=(1280, 720), samples=64, exp
     bpy.ops.render.render(write_still=True)
 
 
-def export_glb(path, obs):
+def export_glb(path, obs, textures=True):
     activate(*obs)
+    if not textures:
+        # Files without textures list their material names in order instead.
+        for o in obs:
+            used = sorted({p.material_index for p in o.data.polygons})
+            o['materials'] = ','.join(o.data.materials[i].name for i in used)
     bpy.ops.export_scene.gltf(
         filepath=path, export_format='GLB', use_selection=True, export_apply=True, export_yup=True,
-        export_image_format='WEBP', export_image_quality=88, export_tangents=False)
+        export_image_format='WEBP', export_image_quality=88, export_tangents=False,
+        export_materials='EXPORT' if textures else 'PLACEHOLDER', export_vertex_color='ACTIVE' if bpy.data.materials.get('wood') else 'MATERIAL',
+        export_all_vertex_colors=False, export_extras=not textures)
     print(f'EXPORT {os.path.basename(path)} {os.path.getsize(path) / 1e6:.2f} MB')

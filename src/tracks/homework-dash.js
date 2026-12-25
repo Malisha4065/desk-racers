@@ -13,6 +13,8 @@ export default {
   id: 'homework-dash',
   name: 'Homework Dash',
   difficulty: 'easy',
+  // Parts of the room whose light is baked again with this track's props.
+  bakes: ['desk', 'window'],
   laps: 3,
   width: 6,
   // Falling this far below the road counts as falling off.
@@ -77,6 +79,10 @@ export default {
     { type: 'box', name: 'track-book', pos: [-38, Y + 1.3, 12.6], size: [5.4, 2.6, 5.6], color: '#d9a13b', surface: 'paper' },
     { type: 'box', name: 'track-book', pos: [-38, Y + 1.2, 21], size: [5.2, 2.4, 4], color: '#b5483c', surface: 'paper' },
     { type: 'box', name: 'sticky-note', pos: [-35.1, Y + 1.7, 17.3], size: [0.05, 2.2, 3.4], color: '#f7e36b', surface: 'paper', solid: false },
+
+    // Cotton spools that hold up the start banner.
+    { type: 'cyl', name: 'spool', pos: [-2.1, Y + 0.5, -14.5], r: 0.45, h: 1, color: '#4f7fb5', surface: 'plastic' },
+    { type: 'cyl', name: 'spool', pos: [-0.9, Y + 0.5, -21.9], r: 0.45, h: 1, color: '#e4572e', surface: 'plastic' },
 
     // The cup that spilled the juice, lying on its side.
     { type: 'box', name: 'juice-cup', pos: [-21.4, Y + 1.1, -25.6], size: [3.6, 2.2, 2.2], color: '#e98a3a', surface: 'plastic', rot: [0, 14, 0] },

@@ -1,4 +1,6 @@
+import { Vector3 } from 'three';
 import { Car } from '../physics/car.js';
+import { carById, tuningFor } from './cars.js';
 import { Progress } from '../track/track.js';
 
 const FALL_WAIT = 0.65; // Time to watch the fall before the car comes back.
@@ -7,9 +9,13 @@ const BIG_JUMP = 0.45; // Shorter hops do not fill the boost meter.
 
 // One competitor: a car plus its laps, boost meter, power-up and mishaps.
 export class Racer {
-  constructor(race, { name, color, isPlayer = false, slot }) {
-    Object.assign(this, { race, name, color, isPlayer, slot });
-    this.car = new Car(race.world);
+  constructor(race, { name, color, model = 'windup', isPlayer = false, slot }) {
+    this.anchor = new Vector3(); // Where the car last got moving, to notice when it is stuck.
+    Object.assign(this, { race, name, color, model, isPlayer, slot });
+    // Computer cars look different but all drive like the first car.
+    const kind = carById(isPlayer ? model : 'windup');
+    this.car = new Car(race.world, tuningFor(kind));
+    this.car.mass = kind.mass;
     this.progress = new Progress(race.track);
     this.reset();
   }
@@ -61,8 +67,13 @@ export class Racer {
   returnToTrack() {
     const smp = this.race.track.respawnAt(this.progress.s - 1);
     this.car.reset(smp.pos.clone().setY(smp.pos.y + SPAWN_LIFT), smp.tan, 5);
+    // Move the lap position back with the car, or it could count as fallen again.
+    this.progress.total += this.race.track.ahead(this.progress.s, smp.s);
+    this.progress.s = smp.s;
+    this.progress.sample = smp;
     this.fallTimer = 0;
     this.stuckTimer = 0;
+    this.anchor.copy(this.car.pos);
     this.ghost = 1.2;
     this.safe = 1.5;
     this.falls++;
@@ -100,11 +111,14 @@ export class Racer {
     progress.update(car, dt);
     const p = progress.sample.pos;
     const away = Math.hypot(car.pos.x - p.x, car.pos.z - p.z);
-    if (car.pos.y < p.y - track.data.fallDepth || away > 13) this.fallTimer = dt;
+    if (car.pos.y < progress.sample.floor - track.data.fallDepth || away > 13) this.fallTimer = dt;
 
     // Trying to drive but going nowhere: help out.
-    const trying = race.state !== 'countdown' && car.input.throttle > 0.3 && car.vel.length() < 1;
-    this.stuckTimer = trying ? this.stuckTimer + dt : 0;
+    const trying = race.state !== 'countdown' && car.input.throttle > 0.3;
+    if (!trying || car.pos.distanceToSquared(this.anchor) > 4) {
+      this.anchor.copy(car.pos);
+      this.stuckTimer = 0;
+    } else this.stuckTimer += dt;
     if (this.stuckTimer > 2) this.returnToTrack();
   }
 }

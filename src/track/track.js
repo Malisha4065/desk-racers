@@ -1,8 +1,10 @@
 import { CatmullRomCurve3, Vector3 } from 'three';
+import { SURFACES } from '../physics/surfaces.js';
 import { makeHit } from '../physics/world.js';
 
 const DOWN = new Vector3(0, -1, 0);
 const UP = new Vector3(0, 1, 0);
+const _p = new Vector3();
 
 // A track built from its data file. The centre line is stored as evenly spaced
 // samples (about one per metre) and is used for the road, computer drivers,
@@ -18,15 +20,34 @@ export class Track {
     this.step = this.length / this.count;
     this.samples = [];
     const hit = makeHit();
+    // Jumps are listed as [from, to] places. Find how far along the lap they are.
+    const alongAt = ([x, y, z]) => {
+      let best = Infinity, at = 0;
+      for (let i = 0; i < this.count; i++) {
+        const d = curve.getPointAt(i / this.count).distanceToSquared(_p.set(x, y, z));
+        if (d < best) { best = d; at = i; }
+      }
+      return at;
+    };
+    const jumps = (data.jumps ?? []).map(([from, to]) => [alongAt(from), alongAt(to)]);
     for (let i = 0; i < this.count; i++) {
       const u = i / this.count;
       const pos = curve.getPointAt(u);
       const s = i * this.step;
-      const gap = data.gaps.some(([a, b]) => s >= a && s <= b);
+      const gap = data.gaps.some(([a, b]) => s >= a && s <= b) || jumps.some(([a, b]) => (a <= b ? i > a && i < b : i > a || i < b));
+      let bouncy = false;
       // Rest the centre line on whatever solid surface is there.
-      if (!gap && world.raycast(new Vector3(pos.x, pos.y + 1.6, pos.z), DOWN, 5, hit)) pos.y = hit.point.y;
+      if (!gap && world.raycast(new Vector3(pos.x, pos.y + 1.6, pos.z), DOWN, 5, hit) && hit.shape.name !== 'sock') {
+        pos.y = hit.point.y;
+        bouncy = SURFACES[hit.surface].bounce > 0;
+      }
       const tan = curve.getTangentAt(u).setY(0).normalize();
-      this.samples.push({ s, pos, tan, right: tan.clone().cross(UP), gap, curvature: 0 });
+      this.samples.push({ s, pos, tan, right: tan.clone().cross(UP), gap, bouncy, curvature: 0 });
+    }
+    // Over a jump, a car has only fallen once it is below the landing place.
+    for (let i = this.count * 2 - 1; i >= 0; i--) {
+      const smp = this.samples[i % this.count], next = this.samples[(i + 1) % this.count];
+      smp.floor = smp.gap ? Math.min(smp.pos.y, next.floor ?? next.pos.y) : smp.pos.y;
     }
     for (let i = 0; i < this.count; i++) {
       const a = this.samples[(i + this.count - 2) % this.count].tan, b = this.samples[(i + 2) % this.count].tan;
@@ -86,9 +107,11 @@ export class Track {
   respawnAt(s) {
     let i = Math.floor(this.wrap(s) / this.step);
     for (let n = 0; n < this.count; n++, i--) {
-      const smp = this.samples[((i % this.count) + this.count) % this.count];
-      const ahead = this.samples[(((i + 6) % this.count) + this.count) % this.count];
-      if (!smp.gap && !ahead.gap && Math.abs(ahead.pos.y - smp.pos.y) < 0.3) return smp;
+      const get = (k) => this.samples[(((i + k) % this.count) + this.count) % this.count];
+      // Room for a run-up before any jump, and no sudden step in the road.
+      let ok = true;
+      for (let k = 0; k <= 12 && ok; k++) ok = !get(k).gap && (k > 6 || Math.abs(get(k + 1).pos.y - get(k).pos.y) < 0.45);
+      if (ok) return get(0);
     }
     return this.samples[0];
   }
@@ -117,7 +140,10 @@ export class Progress {
 
   update(car, dt) {
     const L = this.track.length;
-    const smp = this.track.nearest(car.pos, this.s);
+    // How far ahead the lap position may jump: far only where a shortcut is allowed.
+    const { data } = this.track;
+    const cut = data.shortcuts?.find((c) => this.s >= c.from && this.s <= c.to);
+    const smp = this.track.nearest(car.pos, this.s, 15, cut?.ahead ?? data.ahead ?? 50);
     let ds = smp.s - this.s;
     if (ds > L / 2) ds -= L;
     if (ds < -L / 2) ds += L;

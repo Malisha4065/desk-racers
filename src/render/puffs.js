@@ -1,3 +1,4 @@
+import { litBy } from './bakedLight.js';
 import { Color, DynamicDrawUsage, IcosahedronGeometry, InstancedMesh, MeshStandardMaterial, Object3D, Vector3 } from 'three';
 
 const MAX = 140;
@@ -5,8 +6,8 @@ const DUST = new Color('#fff3dc');
 
 // Small dust puffs for drifting and landings.
 export class Puffs {
-  constructor(scene) {
-    this.mesh = new InstancedMesh(new IcosahedronGeometry(0.2, 1), new MeshStandardMaterial({ roughness: 1, transparent: true, opacity: 0.65, depthWrite: false }), MAX);
+  constructor(scene, light) {
+    this.mesh = new InstancedMesh(new IcosahedronGeometry(0.2, 1), litBy(new MeshStandardMaterial({ roughness: 1, transparent: true, opacity: 0.5, depthWrite: false }), light), MAX);
     this.mesh.instanceMatrix.setUsage(DynamicDrawUsage);
     this.mesh.frustumCulled = false;
     this.items = Array.from({ length: MAX }, () => ({ life: 0, max: 1, pos: new Vector3(), vel: new Vector3(), size: 1 }));

@@ -25,26 +25,78 @@
       <div id="message"></div>
     </div>
     <div id="fade"></div>
-    <div id="menu">
+    <div id="loading">
       <div class="card">
-        <h1 id="menu-title">Desk Racers</h1>
-        <p class="sub" id="menu-sub"></p>
-        <ol id="results" hidden></ol>
-        <div id="levels" role="group" aria-label="Difficulty"></div>
-        <button id="play" class="main">Race!</button>
-        <button id="quit">New race</button>
-        <dl id="keys">
-          <dt>Drive</dt><dd>Arrow keys or WASD</dd>
-          <dt>Drift</dt><dd>Hold Space while turning</dd>
-          <dt>Boost</dt><dd>Shift (drift and jump to fill it)</dd>
-          <dt>Power-up</dt><dd>E</dd>
-          <dt>Camera</dt><dd>C</dd>
-          <dt>Restart</dt><dd>R</dd>
-          <dt>Pause</dt><dd>P</dd>
-        </dl>
+        <h1>Desk Racers</h1>
+        <p class="sub" id="loading-text">Unpacking the toy box...</p>
+        <div class="bar"><i id="loading-bar"></i></div>
+        <button id="loading-retry" class="main" hidden>Try again</button>
       </div>
     </div>
-    <button id="fullscreen" title="Fullscreen" aria-label="Fullscreen">⛶</button>
+    <div id="menu" hidden>
+      <div class="card" id="card">
+        <section data-page="start">
+          <h1>Desk Racers</h1>
+          <p class="sub">Tiny cars. Giant bedroom.</p>
+          <button class="main" id="to-race">Race!</button>
+          <button id="to-trial">Time trial</button>
+          <button data-to="settings">Settings</button>
+          <button data-to="help">How to play</button>
+        </section>
+        <section data-page="setup">
+          <h2 id="setup-title">Choose a track</h2>
+          <div id="tracks" class="grid" role="group" aria-label="Track"></div>
+          <h2>Choose a car</h2>
+          <div id="cars" class="grid" role="group" aria-label="Car"></div>
+          <div id="levels" class="choice" role="group" aria-label="Difficulty"></div>
+          <div class="row"><button data-back>Back</button><button class="main" id="play">Go!</button></div>
+        </section>
+        <section data-page="settings">
+          <h2>Settings</h2>
+          <label>Music <input type="range" id="music" min="0" max="100" step="5" /></label>
+          <label>Sounds <input type="range" id="effects" min="0" max="100" step="5" /></label>
+          <p class="label">Picture quality</p>
+          <div id="quality" class="choice" role="group" aria-label="Picture quality"></div>
+          <p class="note" id="quality-note"></p>
+          <button class="main" data-back>Done</button>
+        </section>
+        <section data-page="help">
+          <h2>How to play</h2>
+          <dl>
+            <dt>Drive</dt><dd>Arrow keys or WASD</dd>
+            <dt>Drift</dt><dd>Hold Space while turning</dd>
+            <dt>Boost</dt><dd>Shift</dd>
+            <dt>Power-up</dt><dd>E</dd>
+            <dt>Camera</dt><dd>C</dd>
+            <dt>Restart</dt><dd>R</dd>
+            <dt>Pause</dt><dd>P</dd>
+            <dt>Sound</dt><dd>M</dd>
+          </dl>
+          <p class="note">Drifts and big jumps fill your boost. Drive through presents to get power-ups. Finish in the top 3 to open the next track. Every track hides a shortcut. Gamepads work too.</p>
+          <button class="main" data-back>Got it</button>
+        </section>
+        <section data-page="paused">
+          <h2>Paused</h2>
+          <p class="sub" id="paused-sub"></p>
+          <button class="main" id="resume">Continue</button>
+          <button id="restart">Restart</button>
+          <button data-to="settings">Settings</button>
+          <button data-to="help">How to play</button>
+          <button class="quit">Back to start</button>
+        </section>
+        <section data-page="results">
+          <h1 id="results-title"></h1>
+          <p class="sub" id="results-sub"></p>
+          <p id="unlocked" hidden></p>
+          <ol id="results"></ol>
+          <button class="main" id="next">Next track</button>
+          <button id="again">Race again</button>
+          <button class="quit">Back to start</button>
+        </section>
+      </div>
+    </div>
+    <button id="mute" class="corner" title="Sound (M)" aria-label="Mute sound"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="waves" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="cross" d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <button id="fullscreen" class="corner" title="Fullscreen" aria-label="Fullscreen">⛶</button>
     <script type="module" src="./src/main.js"></script>
   </body>
 </html>

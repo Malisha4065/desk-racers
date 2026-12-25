@@ -10,10 +10,10 @@ export const DIFFICULTIES = {
 };
 
 export const LINEUP = [
-  { name: 'Biscuit', color: '#2f6fd0' },
-  { name: 'Noodle', color: '#f4b81c' },
-  { name: 'Captain Crayon', color: '#2fa35b' },
-  { name: 'Wobbles', color: '#8a4fc4' },
-  { name: 'Pip', color: '#19b3b8' },
+  { name: 'Biscuit', color: '#2f6fd0', model: 'dart' },
+  { name: 'Noodle', color: '#f4b81c', model: 'pepper' },
+  { name: 'Captain Crayon', color: '#2fa35b', model: 'boulder' },
+  { name: 'Wobbles', color: '#8a4fc4', model: 'windup' },
+  { name: 'Pip', color: '#19b3b8', model: 'pepper' },
 ];
 export const PLAYER = { name: 'You', color: '#e4362e' };

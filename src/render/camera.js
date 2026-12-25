@@ -30,6 +30,22 @@ export class ChaseCamera {
     this.shake = 0;
   }
 
+  // Start screen: a slow, low circle around a car.
+  circle(pos, time, dt) {
+    const cam = this.camera;
+    if (Math.abs(cam.fov - 48) > 0.05) { cam.fov = 48; cam.updateProjectionMatrix(); }
+    const a = time * 0.16, r = 5.2 + Math.sin(time * 0.23) * 1.2;
+    this.y += (pos.y - this.y) * damp(5, dt);
+    _ray.set(pos.x, this.y + 0.5, pos.z);
+    _want.set(Math.sin(a) * r, 1.3 + Math.sin(time * 0.31) * 0.5, Math.cos(a) * r);
+    const full = _want.length();
+    _want.divideScalar(full);
+    const free = this.world.raycast(_ray, _want, full + 0.3, _hit) ? Math.max(1.6, _hit.dist - 0.3) : full;
+    this.dist += (free - this.dist) * damp(free < this.dist ? 20 : 2, dt);
+    cam.position.copy(_ray).addScaledVector(_want, this.dist);
+    cam.lookAt(_look.set(pos.x, this.y + 0.35, pos.z));
+  }
+
   update(pos, quat, car, dt) {
     const m = MODES[this.mode], cam = this.camera;
     const speed = car.vel.length(), fast = Math.min(1.4, speed / 18);

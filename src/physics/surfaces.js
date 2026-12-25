@@ -7,8 +7,8 @@ export const SURFACES = {
   plastic: { grip: 0.9, speed: 1, drag: 0, bounce: 0 },
   boards: { grip: 0.95, speed: 1.08, drag: 0, bounce: 0 },
   rug: { grip: 1.1, speed: 0.62, drag: 0.9, bounce: 0 },
-  fabric: { grip: 0.9, speed: 0.85, drag: 0.2, bounce: 0.45 },
-  mattress: { grip: 0.85, speed: 0.85, drag: 0.2, bounce: 0.78 },
+  fabric: { grip: 0.9, speed: 0.92, drag: 0.1, bounce: 0.35 },
+  mattress: { grip: 0.9, speed: 0.92, drag: 0.1, bounce: 0.68 },
   dust: { grip: 0.6, speed: 0.95, drag: 0, bounce: 0 },
   juice: { grip: 0.8, speed: 0.42, drag: 2.2, bounce: 0 },
 };

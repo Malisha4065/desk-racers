@@ -147,8 +147,8 @@ def cloth():
     height = np.where(over, a, b) * (0.55 + 0.45 * lift)
     fuzz = noise(n, n, 300, 300)
     warp = np.where(over, 1.0, 0.0)
-    c = mix((0.16, 0.42, 0.45), (0.26, 0.55, 0.56), warp)
-    c = c * (0.42 + 0.58 * height + 0.05 * fuzz + 0.03 * noise(n, n, 40, 3))[..., None]
+    c = mix((0.90, 0.90, 0.90), (1.0, 1.0, 1.0), warp)  # The model adds the colour.
+    c = c * (0.58 + 0.42 * height + 0.05 * fuzz + 0.03 * noise(n, n, 40, 3))[..., None]
     save_image('cloth_color', c)
     save_image('cloth_normal', normal_map(height + 0.05 * fuzz, 2.2), False)
 
@@ -167,7 +167,7 @@ def plastic():
 def wall():
     n = 1024
     bumps = noise(n, n, 60, 60) + 0.5 * noise(n, n, 140, 140)
-    c = np.ones((n, n, 3)) * (0.90, 0.83, 0.70) * (1 + 0.012 * noise(n, n, 5, 5) + 0.006 * bumps)[..., None]
+    c = np.ones((n, n, 3)) * (0.96, 0.95, 0.92) * (1 + 0.012 * noise(n, n, 5, 5) + 0.006 * bumps)[..., None]
     save_image('wall_color', half(c))
     save_image('wall_normal', normal_map(half(bumps), 0.16), False)
 

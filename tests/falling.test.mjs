@@ -50,7 +50,7 @@ test('the car returns onto solid road, never into a jump gap', () => {
 test('the mattress bounces the car', () => {
   const race = new Race(data, { rivals: 0, countdown: 0 });
   race.autoReturn = false;
-  race.car.reset(new Vector3(37, 18, 24), new Vector3(0, 0, 1));
+  race.car.reset(new Vector3(37, 18, 19), new Vector3(0, 0, 1));
   let low = Infinity, high = 0;
   for (let t = 0; t < 2.5; t += STEP) {
     race.step();

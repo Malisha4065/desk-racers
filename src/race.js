@@ -6,6 +6,7 @@ import { ROOM } from './room/room.js';
 import { Track } from './track/track.js';
 import { barrierItems } from './track/barriers.js';
 import { DIFFICULTIES, LINEUP, PLAYER } from './race/difficulty.js';
+import { carById } from './race/cars.js';
 import { Racer } from './race/racer.js';
 import { PowerUps } from './race/powerups.js';
 import { driveComputer } from './race/ai.js';
@@ -16,7 +17,10 @@ const COUNTDOWN = 3;
 // The whole race without any graphics, so tests can run it directly.
 export class Race {
   // rivals: how many computer cars. random: replaceable so tests can repeat.
-  constructor(trackData, { difficulty = 'normal', rivals = LINEUP.length, random = Math.random, countdown = COUNTDOWN } = {}) {
+  constructor(trackData, { difficulty = 'normal', rivals = LINEUP.length, random = Math.random, countdown = COUNTDOWN, car = 'windup', trial = null } = {}) {
+    // trial: the Ghost of a time trial, which has no rivals, power-ups or finish.
+    this.trial = trial;
+    if (trial) { rivals = 0; trackData = { ...trackData, pickups: [] }; }
     this.random = random;
     this.countdownLength = countdown;
     this.world = new World();
@@ -26,19 +30,24 @@ export class Race {
     addToWorld(this.world, this.trackItems);
     for (const p of trackData.patches ?? []) this.world.addPatch(p);
     this.track = new Track(trackData, this.world);
-    this.laps = trackData.laps;
+    this.laps = trial ? Infinity : trackData.laps;
     this.barriers = barrierItems(this.track).map(resolveItem);
     addToWorld(this.world, this.barriers);
     this.danger = trackData.danger ? this.#makeDanger(trackData.danger) : null;
     // Things computer cars steer around.
     this.hazards = (trackData.patches ?? []).map((p) => ({ ...this.track.locate(new Vector3(p.x, p.y, p.z)), r: Math.min(p.rx, p.rz) }));
+    for (const it of this.roomItems) {
+      if (it.name !== 'sock') continue;
+      const at = this.track.locate(new Vector3(...it.pos)), p = this.track.sampleAt(at.s).pos;
+      if (Math.abs(at.lat) < 4 && Math.abs(p.y - it.pos[1]) < 2) this.hazards.push({ ...at, r: 1.6 });
+    }
 
     this.events = [];
     this.setDifficulty(difficulty);
     this.time = 0;
     this.state = 'countdown';
     this.racers = LINEUP.slice(0, rivals).map((r, slot) => new Racer(this, { ...r, slot }));
-    this.player = new Racer(this, { ...PLAYER, isPlayer: true, slot: rivals });
+    this.player = new Racer(this, { ...PLAYER, color: carById(car).color, model: car, isPlayer: true, slot: rivals });
     this.racers.push(this.player);
     this.powerups = new PowerUps(this);
     this.autoReturn = true;
@@ -74,10 +83,10 @@ export class Race {
   #moveDanger(dt) {
     const d = this.danger;
     if (!d) return;
-    const w = Math.PI * 2 / d.seconds, x = d.ball.c.x;
+    const w = Math.PI * 2 / d.seconds, before = this.#dangerAt(this.time - dt);
     d.ball.c.lerpVectors(d.from, d.to, this.#dangerAt(this.time));
     d.ball.vel.subVectors(d.to, d.from).multiplyScalar(0.5 * w * Math.sin(this.time * w));
-    if (dt) d.roll -= (d.ball.c.x - x) / d.ball.r;
+    if (dt) d.roll += (this.#dangerAt(this.time) - before) * d.from.distanceTo(d.to) / d.ball.r;
   }
 
   restart() {
@@ -88,6 +97,7 @@ export class Race {
     this.state = countdown > 0 ? 'countdown' : 'racing';
     this.events.length = 0;
     this.powerups.reset();
+    this.trial?.reset();
     for (const r of this.racers) r.reset();
     this.#rank();
     this.#moveDanger(0);
@@ -124,6 +134,7 @@ export class Race {
       if (r.isPlayer && !this.autoReturn) continue;
       const lap = r.progress.lap;
       r.follow(dt);
+      if (this.trial && this.trial.step(r, dt, r.progress.lap !== lap)) this.emit('best', r, this.trial.best);
       if (r.progress.lap === lap || r.finishTime !== null) continue;
       if (r.progress.lap > this.laps) {
         r.finishTime = this.raceTime;

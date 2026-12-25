@@ -12,12 +12,12 @@ track: rulers are ramps, books are tunnels, pillows are jumps.
 |---|---|---|
 | 1 | Driving test: whole room in plain blocks, one car on Track 1 | Done |
 | 2 | Racing: computer cars, laps, positions, boost, power-ups on Track 1. First .zip and private itch.io test | Built and tested, waiting for the private itch.io test and feedback |
-| 3 | Style sample in Blender: one car and one finished desk corner, for approval | Done. Built and tested; style not reviewed by the user yet |
-| 4 | Track 1 finished: final models, baked lighting, effects, sound, start screen. First public release | Not started |
-| 5 | The rest of the room in Blender | Not started |
-| 6 | Tracks 2 to 5, one at a time | Not started |
-| 7 | Full menus, car selection, unlocks, time trial, settings | Not started |
-| 8 | Final performance work, full itch.io release, page text, screenshots, cover | Not started |
+| 3 | Style sample in Blender: one car and one finished desk corner, for approval | Done. Style not reviewed by the user yet |
+| 4 | Track 1 finished: final models, baked lighting, effects, sound, start screen. First public release | Built and playable. Final light is being baked |
+| 5 | The rest of the room in Blender | Done |
+| 6 | Tracks 2 to 5, one at a time | Built and playable. Final light is being baked |
+| 7 | Full menus, car selection, unlocks, time trial, settings | Done |
+| 8 | Final performance work, full itch.io release, page text, screenshots, cover | In progress |
 
 Work goes on from stage to stage without stopping for feedback, as the user asked
 on 2026-12-25. Installing anything still needs the user's approval first.
@@ -144,8 +144,8 @@ scroll the web page.
 - `src/race.js` runs the whole simulation without graphics, so `npm test` can
   drive laps automatically.
 - The public release is built with `--mode release`, which leaves out F2 and F4.
-- The Stage 1 room is made of blocks in `src/room/room.js`. The same shapes stay
-  as the invisible collisions when Blender models replace the visuals.
+- The room's simple shapes in `src/room/room.js` are the invisible collisions.
+  `blender/room.py` builds the visible room around them.
 - Computer cars press the same buttons and obey the same physics as the player.
   Their settings per difficulty are in `src/race/difficulty.js`.
 - Power-ups come from parcels on the road. Cars at the back get rubber bands more
@@ -153,8 +153,6 @@ scroll the web page.
 - `npm run zip` builds the public version (no F2 or F4) into `release/`, checks
   itch.io's limits and packs it. Limits checked on 2026-12-25: 1,000 files,
   500 MB extracted, 200 MB per file, 240 characters per path.
-- The loading bar and per-track loading arrive with the real models in Stage 4.
-  Until then the whole game is under 1 MB.
 - Stage 3 was started before the private itch.io test. That test and the Stage 2
   feedback are still outstanding.
 - Blender scripts take their measurements from the game through
@@ -165,9 +163,24 @@ scroll the web page.
 - Furniture light is baked in two parts: soft light, and how much sun reaches
   each spot. The sun stays a real light on top (`src/render/bakedLight.js`), so
   moving cars cast real shadows into baked sunshine.
-- `/style.html` shows the style sample in the development version only. The .zip
-  leaves out models that the game does not use yet.
-- The cloth pencil case, crayon and lifted notebook page on the desk corner are
-  new. They need collision shapes when the corner goes into the game in Stage 4.
 - Light images belong to one exact build of a model, because the texture layout
   can shift. After rebuilding a model, bake its light again.
+- Dark corners of the baked light are lifted in the game with a curve, so the far
+  side of the room stays warm and readable.
+- Hidden shortcuts: Track 2 and Track 5 between the shoe boxes under the bed,
+  Track 3 past the front of the toy chest, Track 4 straight over the hill to the
+  foot of the climb. `tests/tracks.test.mjs` drives all of them.
+- Moving dangers: a marble, a cat's paw, a ball of wool, a sliding book and a
+  bouncy ball. Each one is a simple ball for collisions.
+- A car that goes nowhere for two seconds, or falls, is put back on the road.
+  Over a jump it has only fallen once it is below the landing place.
+- `careful` zones in a track file tell computer cars where to ease off.
+- The four cars share one body model with different proportions and extra parts.
+  Lap times on Track 1 are within 2% of each other.
+- Time trial has endless laps, no rivals and no power-ups. The best lap is kept
+  in the browser as the ghost, for each track.
+- Picture quality is Automatic at first: it starts on High and steps down when
+  the game stays under 50 fps.
+- All sound effects and music are made by code in `src/audio/sound.js`.
+- `scripts/bake-all.sh` rebuilds and bakes a list of zones, one at a time. A full
+  bake of the game takes a few hours without a graphics card.

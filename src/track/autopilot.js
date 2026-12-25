@@ -17,6 +17,11 @@ export function autopilot(car, track, s, { cornerGrip = 26, offset = 0 } = {}) {
     const c = Math.abs(track.sampleAt(s + d).curvature);
     if (c > 0.01) limit = Math.min(limit, Math.sqrt(cornerGrip / c + 2 * 14 * Math.max(0, d - 3)));
   }
+  // Places where a sensible driver lifts off early, such as before a blind jump.
+  for (const c of track.data.careful ?? []) {
+    const at = track.wrap(s);
+    if (at > c.from && at < c.to) limit = Math.min(limit, c.speed);
+  }
   car.input.steer = Math.max(-1, Math.min(1, angle * 2.6));
   car.input.throttle = speed < limit ? 1 : 0;
   car.input.brake = speed > limit + 1.5 ? 0.7 : 0;
