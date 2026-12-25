@@ -11,22 +11,33 @@
     <canvas id="view" tabindex="0"></canvas>
     <div id="hud" hidden>
       <div class="times">
-        <div class="lap" id="lap">Lap 1</div>
-        <div id="time">0:00.00</div>
+        <div class="lap" id="lap"></div>
+        <div id="time"></div>
         <div class="small" id="best"></div>
       </div>
-      <div class="speed"><span id="speed">0</span><small>toy km/h</small></div>
+      <div id="item"><div id="item-icon"></div><small id="item-name"></small></div>
+      <div id="place"></div>
+      <div class="speed">
+        <span id="speed">0</span><small>toy km/h</small>
+        <div id="boost"><i></i><b>BOOST</b></div>
+      </div>
+      <div id="count"></div>
       <div id="message"></div>
     </div>
     <div id="fade"></div>
     <div id="menu">
       <div class="card">
-        <h1>Desk Racers</h1>
-        <p class="sub" id="menu-sub">Driving test</p>
-        <button id="play">Play</button>
-        <dl>
+        <h1 id="menu-title">Desk Racers</h1>
+        <p class="sub" id="menu-sub"></p>
+        <ol id="results" hidden></ol>
+        <div id="levels" role="group" aria-label="Difficulty"></div>
+        <button id="play" class="main">Race!</button>
+        <button id="quit">New race</button>
+        <dl id="keys">
           <dt>Drive</dt><dd>Arrow keys or WASD</dd>
           <dt>Drift</dt><dd>Hold Space while turning</dd>
+          <dt>Boost</dt><dd>Shift (drift and jump to fill it)</dd>
+          <dt>Power-up</dt><dd>E</dd>
           <dt>Camera</dt><dd>C</dd>
           <dt>Restart</dt><dd>R</dd>
           <dt>Pause</dt><dd>P</dd>

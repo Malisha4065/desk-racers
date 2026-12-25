@@ -6,7 +6,7 @@ import data from '../src/tracks/homework-dash.js';
 
 // Open floor with plenty of space.
 function onFloor(speed = 16) {
-  const race = new Race(data);
+  const race = new Race(data, { rivals: 0, countdown: 0 });
   race.autoReturn = false;
   race.car.reset(new Vector3(18, 0.45, -8), new Vector3(0, 0, 1), speed);
   return race;
@@ -37,7 +37,7 @@ test('steering right goes right, and drifting turns tighter while keeping speed'
 test('random button mashing never breaks the car', () => {
   let seed = 7;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const race = new Race(data);
+  const race = new Race(data, { rivals: 0, countdown: 0 });
   const { input } = race.car;
   for (let i = 0; i < 120 * 120; i++) {
     if (i % 40 === 0) Object.assign(input, { throttle: rnd() > 0.2 ? 1 : 0, brake: rnd() > 0.9 ? 1 : 0, steer: Math.round(rnd() * 2 - 1), drift: rnd() > 0.6 });

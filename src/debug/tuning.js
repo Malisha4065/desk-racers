@@ -4,6 +4,7 @@ const RANGES = {
   topSpeed: [8, 32], acceleration: [4, 40], braking: [5, 60], steering: [1, 5], highSpeedSteering: [0.3, 1],
   grip: [1, 15], driftGrip: [0.5, 8], driftTurn: [0.5, 4], driftControl: [0.2, 3], driftHop: [0, 6],
   gravity: [6, 40], airControl: [0, 1.5], springStrength: [80, 600], springDamping: [4, 40], wallBounce: [0, 1],
+  boostSpeed: [1, 2], boostPower: [1, 5], boostFillDrift: [0, 1.5], boostFillJump: [0, 1.5], boostUse: [0.1, 2],
 };
 
 // F2: live driving sliders. Changes are remembered on this computer.

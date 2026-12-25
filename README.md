@@ -7,13 +7,15 @@ browsers, made with Three.js and Vite. See [PLAN.md](PLAN.md) for the full plan.
 npm install
 npm run dev     # play the development version
 npm test        # automatic driving tests
-npm run build   # build into dist/
+npm run zip     # build the itch.io .zip into release/
 ```
 
 | Action | Keyboard | Gamepad |
 |---|---|---|
 | Drive | Arrow keys or WASD | Left stick, right and left trigger |
 | Drift | Space | A |
+| Boost | Shift | B or right bumper |
+| Use power-up | E | X |
 | Camera | C | Y |
 | Restart | R | Back |
 | Pause | P | Start |

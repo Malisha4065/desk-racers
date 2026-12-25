@@ -4,7 +4,7 @@ const HELD = {
   Space: 'drift', ShiftLeft: 'boost', ShiftRight: 'boost',
 };
 const PRESSED = { KeyC: 'camera', KeyR: 'restart', KeyP: 'pause', KeyE: 'powerup', F2: 'tuning', F3: 'stats', F4: 'freecam', Enter: 'enter' };
-const PAD_PRESSED = { 3: 'camera', 8: 'restart', 9: 'pause', 2: 'powerup' };
+const PAD_PRESSED = { 3: 'camera', 8: 'restart', 9: 'pause', 2: 'powerup', 0: 'confirm' };
 // Keys the browser would otherwise use for scrolling, searching and so on.
 const BLOCK = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'F2', 'F3', 'F4']);
 const DEAD = 0.15;
@@ -59,6 +59,7 @@ export class Input {
     let throttle = this.#held('up') ? 1 : 0;
     let brake = this.#held('down') ? 1 : 0;
     let drift = this.#held('drift');
+    let boost = this.#held('boost');
     const pad = this.#pad();
     if (pad) {
       const x = pad.axes[0] ?? 0;
@@ -68,10 +69,12 @@ export class Input {
       throttle = Math.max(throttle, pad.buttons[7]?.value ?? 0);
       brake = Math.max(brake, pad.buttons[6]?.value ?? 0);
       drift ||= !!pad.buttons[0]?.pressed;
+      boost ||= !!(pad.buttons[1]?.pressed || pad.buttons[5]?.pressed);
     }
     out.steer = Math.max(-1, Math.min(1, steer));
     out.throttle = throttle;
     out.brake = brake;
     out.drift = drift;
+    out.boost = boost;
   }
 }

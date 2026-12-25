@@ -62,6 +62,26 @@ export class Track {
     return this.samples[((at % this.count) + this.count) % this.count];
   }
 
+  // Distance along the track and offset to the right for any position.
+  locate(pos) {
+    let best = Infinity, at = this.samples[0];
+    for (const smp of this.samples) {
+      const d = smp.pos.distanceToSquared(pos);
+      if (d < best) { best = d; at = smp; }
+    }
+    return { s: at.s, lat: this.lateral(pos, at) };
+  }
+
+  lateral(pos, smp) {
+    return (pos.x - smp.pos.x) * smp.right.x + (pos.z - smp.pos.z) * smp.right.z;
+  }
+
+  // Metres from a forward to b, from minus half a lap to plus half a lap.
+  ahead(a, b) {
+    const d = this.wrap(b - a);
+    return d > this.length / 2 ? d - this.length : d;
+  }
+
   // A safe place to put a car back on the road, at or a little before s.
   respawnAt(s) {
     let i = Math.floor(this.wrap(s) / this.step);
@@ -82,11 +102,13 @@ export class Progress {
     this.reset();
   }
 
-  reset() {
-    this.s = this.track.wrap(-3);
+  // start: metres from the start line (negative is behind it).
+  reset(start = -2) {
+    this.s = this.track.wrap(start);
+    this.sample = this.track.sampleAt(this.s);
     // Total distance driven, counted from the start line.
-    this.total = -3;
-    this.furthest = -3;
+    this.total = start;
+    this.furthest = start;
     this.lap = 0;
     this.lapTime = 0;
     this.lastLap = null;

@@ -19,6 +19,11 @@ export const CAR_TUNING = {
   springStrength: 260,
   springDamping: 17,
   wallBounce: 0.35,
+  boostSpeed: 1.42,
+  boostPower: 2.4,
+  boostFillDrift: 0.36,
+  boostFillJump: 0.4,
+  boostUse: 0.5,
 };
 
 export const WHEELS = [
@@ -34,6 +39,7 @@ const TRAVEL = 0.12; // How far wheels can hang down before leaving the ground.
 const BODY = [0.4, -0.4]; // Two body spheres along the car.
 const BODY_R = 0.36;
 const BODY_Y = 0.12;
+const CAR_R = 0.42; // Slightly wider when touching other cars.
 
 const Y_UP = new Vector3(0, 1, 0);
 const _side = new Vector3(), _n = new Vector3(), _origin = new Vector3(), _down = new Vector3();
@@ -54,6 +60,8 @@ export class Car {
     this.quat = new Quaternion();
     this.prevPos = new Vector3();
     this.prevQuat = new Quaternion();
+    this.pace = 1; // Top speed multiplier, used for computer cars.
+    this.mass = 1;
     this.wheelDrop = [REST, REST, REST, REST];
     this.input = { throttle: 0, brake: 0, steer: 0, drift: false };
     this.reset(new Vector3(0, 1, 0), new Vector3(0, 0, 1));
@@ -73,6 +81,10 @@ export class Car {
     this.driftHeld = false;
     this.gripNow = this.tuning.grip;
     this.surface = 'wood';
+    this.lastAir = 0; // Length of the jump that ended this step, in seconds.
+    this.boosting = false;
+    this.sticky = false; // Standing in glue.
+    this.spin = 0; // Seconds left of spinning out.
     this.landing = 0; // Speed of a landing this step, for effects.
     this.impact = 0; // Speed of a wall hit this step, for effects.
     this.#updateQuat();
@@ -94,12 +106,15 @@ export class Car {
     this.prevQuat.copy(this.quat);
     this.landing = 0;
     this.impact = 0;
+    this.lastAir = 0;
+    this.spin = Math.max(0, this.spin - dt);
 
     this.vel.y -= t.gravity * dt;
     this.#suspension(dt);
 
-    const surf = SURFACES[this.surface];
-    this.steer += (input.steer - this.steer) * damp(9, dt);
+    const surf = SURFACES[this.sticky ? 'juice' : this.surface];
+    const steer = this.spin ? 0 : input.steer;
+    this.steer += (steer - this.steer) * damp(9, dt);
     const speed = this.speed;
 
     this.#updateDrift(speed, dt);
@@ -161,6 +176,7 @@ export class Car {
         const force = Math.max(0, push * t.springStrength / 4 - vn * t.springDamping * (count / 4));
         if (push > 0) this.vel.addScaledVector(_n, Math.min(force * dt, 6));
       }
+      this.lastAir = this.airTime;
       this.airTime = 0;
       this.up.lerp(_n, damp(16, dt)).normalize();
     } else {
@@ -175,7 +191,7 @@ export class Car {
   }
 
   #updateDrift(speed, dt) {
-    const t = this.tuning, held = this.input.drift;
+    const t = this.tuning, held = this.input.drift && !this.spin;
     if (held && !this.driftHeld && this.grounded && speed > 4) this.vel.y += t.driftHop;
     this.driftHeld = held;
     if (!this.driftDir && held && speed > 7 && Math.abs(this.input.steer) > 0.25) {
@@ -192,14 +208,17 @@ export class Car {
 
   #drive(surf, speed, dt) {
     const t = this.tuning, input = this.input;
-    const max = t.topSpeed * surf.speed;
+    const boost = this.boosting && !this.spin;
+    const max = t.topSpeed * surf.speed * this.pace * (boost ? t.boostSpeed : 1);
     let a = 0;
-    if (input.throttle > 0) {
-      if (speed < max) a += input.throttle * t.acceleration * (speed < 0 ? 2 : 1 - 0.75 * (speed / max) ** 2);
+    if (this.spin) {
+      a -= speed * 2.4;
+    } else if (input.throttle > 0 || boost) {
+      if (speed < max) a += (boost ? t.boostPower : input.throttle) * t.acceleration * (speed < 0 ? 2 : 1 - 0.75 * (speed / max) ** 2);
     } else if (!input.brake) {
       a -= speed * 0.7;
     }
-    if (input.brake > 0) {
+    if (input.brake > 0 && !this.spin) {
       if (speed > 0.6) a -= input.brake * t.braking;
       else if (speed > -max * 0.4) a -= input.brake * t.acceleration * 0.7;
     }
@@ -217,6 +236,33 @@ export class Car {
     this.vel.addScaledVector(_side, -slide * damp(grip, dt));
     const lost = before - this.vel.length();
     if (lost > 0 && speed > 1) this.vel.addScaledVector(this.fwd, lost * 0.85);
+  }
+
+  // Bumps two cars apart. The heavier one moves less.
+  static bump(a, b) {
+    if (a.pos.distanceToSquared(b.pos) > 4) return 0;
+    let hardest = 0;
+    for (const za of BODY) {
+      for (const zb of BODY) {
+        _a.copy(a.pos).addScaledVector(a.fwd, za);
+        _b.copy(b.pos).addScaledVector(b.fwd, zb);
+        _n.subVectors(_a, _b);
+        const d = _n.length();
+        if (d >= CAR_R * 2 || d < 1e-4) continue;
+        const depth = CAR_R * 2 - d;
+        _n.y *= 0.3;
+        _n.normalize();
+        const share = b.mass / (a.mass + b.mass);
+        a.pos.addScaledVector(_n, depth * share);
+        b.pos.addScaledVector(_n, -depth * (1 - share));
+        const vn = _a.subVectors(a.vel, b.vel).dot(_n);
+        if (vn >= 0) continue;
+        a.vel.addScaledVector(_n, -vn * 1.4 * share);
+        b.vel.addScaledVector(_n, vn * 1.4 * (1 - share));
+        hardest = Math.max(hardest, -vn);
+      }
+    }
+    return hardest;
   }
 
   #collide() {

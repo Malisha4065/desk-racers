@@ -19,8 +19,8 @@ export default {
   fallDepth: 2.5,
 
   points: [
-    [4, -18, Y],
-    [-4, -18.6, Y],
+    [-1.5, -18.2, Y],
+    [-6.5, -19.8, Y],
     [-13.5, -24, Y],
     [-22, -20.4, Y],
     [-28.8, -11.5, Y],
@@ -44,14 +44,15 @@ export default {
     [9, -33, Y],
     [14.6, -26.5, Y],
     [11.5, -19.6, Y],
+    [5, -18.1, Y],
   ],
 
-  gaps: [[185.4, 196]],
+  gaps: [[181.2, 191]],
   // Pencils on the hardest corners only. The other edges are open.
   barriers: [
-    { from: 72, to: 100, side: 'L' },
-    { from: 148, to: 161, side: 'L' },
-    { from: 203, to: 224, side: 'L' },
+    { from: 67, to: 95, side: 'L' },
+    { from: 142, to: 155, side: 'L' },
+    { from: 198, to: 219, side: 'L' },
   ],
 
   items: [
@@ -65,6 +66,9 @@ export default {
     ...tent(-45.4, 5.4, 6, '#5b5a8c'),
     ...tent(-45.4, -1.2, 6, '#d9a13b'),
 
+    // A pencil that guides wide cars into the tunnel instead of its edge.
+    { type: 'box', name: 'pencil', pos: [-48.85, Y + 0.4, 12], size: [0.7, 0.8, 7.4], color: '#e4572e', rot: [0, 11, 0] },
+
     // Books between the two lanes. The hidden shortcut is the gap behind the
     // sticky note, which cuts off the hairpin at the end of the desk.
     { type: 'box', name: 'track-book', pos: [-38, Y + 1.1, -1.5], size: [6, 2.2, 9], color: '#40608f', surface: 'paper' },
@@ -77,6 +81,9 @@ export default {
     // The cup that spilled the juice, lying on its side.
     { type: 'box', name: 'juice-cup', pos: [-21.4, Y + 1.1, -25.6], size: [3.6, 2.2, 2.2], color: '#e98a3a', surface: 'plastic', rot: [0, 14, 0] },
   ],
+
+  // Rows of power-up boxes, in metres from the start line.
+  pickups: [50, 98, 170],
 
   // Sticky juice across half of the front straight.
   patches: [{ x: -19.4, z: -23.4, y: Y, rx: 2.8, rz: 1.8, surface: 'juice', color: '#e07b28' }],

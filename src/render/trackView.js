@@ -51,7 +51,8 @@ export function buildTrackView(track, world, danger) {
       const f = j / ACROSS;
       p.copy(s.pos).addScaledVector(s.right, (f - 0.5) * track.data.width);
       p.y += 0.9;
-      const y = world.raycast(p, DOWN, 1.8, hit) ? hit.point.y : s.pos.y;
+      // The road lies under the pencils, not over them.
+      const y = world.raycast(p, DOWN, 1.8, hit) && hit.shape.name !== 'pencil' ? hit.point.y : s.pos.y;
       pos.push(p.x, y + 0.03, p.z);
       uv.push(f, i * track.step / 4);
     }

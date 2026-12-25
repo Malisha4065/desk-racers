@@ -10,8 +10,8 @@ track: rulers are ramps, books are tunnels, pillows are jumps.
 
 | Stage | What | State |
 |---|---|---|
-| 1 | Driving test: whole room in plain blocks, one car on Track 1 | Built and tested, waiting for feedback |
-| 2 | Racing: computer cars, laps, positions, boost, power-ups on Track 1. First .zip and private itch.io test | Not started |
+| 1 | Driving test: whole room in plain blocks, one car on Track 1 | Done |
+| 2 | Racing: computer cars, laps, positions, boost, power-ups on Track 1. First .zip and private itch.io test | Built and tested, waiting for the private itch.io test and feedback |
 | 3 | Style sample in Blender: one car and one finished desk corner, for approval | Not started |
 | 4 | Track 1 finished: final models, baked lighting, effects, sound, start screen. First public release | Not started |
 | 5 | The rest of the room in Blender | Not started |
@@ -145,3 +145,12 @@ scroll the web page.
 - The public release is built with `--mode release`, which leaves out F2 and F4.
 - The Stage 1 room is made of blocks in `src/room/room.js`. The same shapes stay
   as the invisible collisions when Blender models replace the visuals.
+- Computer cars press the same buttons and obey the same physics as the player.
+  Their settings per difficulty are in `src/race/difficulty.js`.
+- Power-ups come from parcels on the road. Cars at the back get rubber bands more
+  often and the leader gets more defences.
+- `npm run zip` builds the public version (no F2 or F4) into `release/`, checks
+  itch.io's limits and packs it. Limits checked on 2026-12-25: 1,000 files,
+  500 MB extracted, 200 MB per file, 240 characters per path.
+- The loading bar and per-track loading arrive with the real models in Stage 4.
+  Until then the whole game is under 1 MB.
