@@ -28,6 +28,7 @@ export class Racer {
     const smp = track.sampleAt(this.progress.s);
     const pos = smp.pos.clone().addScaledVector(smp.right, this.slot % 2 ? 1.3 : -1.3);
     this.car.reset(pos.setY(pos.y + 0.45), smp.tan);
+    this.grid = { x: pos.x, z: pos.z };
     this.car.pace = 1;
     this.boost = 0;
     this.item = null;
@@ -78,6 +79,14 @@ export class Racer {
     this.safe = 1.5;
     this.falls++;
     this.race.emit('returned', this);
+  }
+
+  // Keeps the car on its starting place, even when the start is on a slope.
+  hold() {
+    const { pos, vel } = this.car;
+    pos.x = this.grid.x;
+    pos.z = this.grid.z;
+    vel.x = vel.z = 0;
   }
 
   step(dt) {

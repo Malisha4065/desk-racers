@@ -119,6 +119,7 @@ export class Race {
       if (!r.isPlayer || r.finishTime !== null) driveComputer(r, this, dt);
       if (this.state === 'countdown') Object.assign(r.car.input, { throttle: 0, brake: 0, steer: 0, drift: false, boost: false });
       r.step(dt);
+      if (this.state === 'countdown') r.hold();
     }
     for (let i = 0; i < this.racers.length; i++) {
       for (let j = i + 1; j < this.racers.length; j++) {

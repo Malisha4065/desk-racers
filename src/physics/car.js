@@ -225,7 +225,8 @@ export class Car {
     } else if (input.throttle > 0 || boost) {
       if (speed < max) a += (boost ? t.boostPower : input.throttle) * t.acceleration * (speed < 0 ? 2 : 1 - 0.75 * (speed / max) ** 2);
     } else if (!input.brake) {
-      a -= speed * 0.7;
+      // Nearly stopped cars hold still instead of rolling down slopes.
+      a -= speed * (Math.abs(speed) < 1.2 ? 8 : 0.7);
     }
     if (input.brake > 0 && !this.spin) {
       if (speed > 0.6) a -= input.brake * t.braking;
@@ -291,7 +292,14 @@ export class Car {
         this.vel.addScaledVector(n, -vn * (1 + this.tuning.wallBounce));
         // Point the nose along the wall instead of into it.
         const into = this.fwd.dot(n);
-        if (into < 0 && into > -0.85) this.fwd.addScaledVector(n, -into * 0.35).normalize();
+        const steer = this.input.steer;
+        if (into <= -0.85) {
+          // Nose first into a wall: swing round to the side the driver steers,
+          // so cars never stay pinned.
+          const left = _a.set(this.fwd.z, 0, -this.fwd.x);
+          const side = Math.abs(steer) > 0.1 ? -Math.sign(steer) : Math.sign(left.dot(n)) || 1;
+          this.fwd.addScaledVector(left, side * 0.05).normalize();
+        } else if (into < 0) this.fwd.addScaledVector(n, -into * 0.35).normalize();
       });
     }
     this.#updateQuat();

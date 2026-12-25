@@ -81,3 +81,24 @@ test('Pillow Peaks: driving straight across the bed is not a shortcut', () => {
   const r = cut('pillow-peaks', [[30.5, 16], [33, 20], [38, 20], [43.4, 18], [43.6, 6]]);
   assert.ok(r.falls > 0 || r.gained < 20, `gained ${r.gained}`);
 });
+
+for (const data of TRACKS) {
+  test(`${data.name}: cars wait on the grid and an eager driver survives the start`, () => {
+    let seed = 9;
+    const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const race = new Race(data, { difficulty: 'normal', random });
+    const from = race.racers.map((r) => r.car.pos.clone());
+    while (race.state === 'countdown') race.step();
+    race.racers.forEach((r, i) => {
+      const moved = Math.hypot(r.car.pos.x - from[i].x, r.car.pos.z - from[i].z);
+      assert.ok(moved < 0.2, `${r.name} rolled ${moved.toFixed(1)} m during the countdown`);
+    });
+    // Full throttle, never braking.
+    for (let t = 0; t < 7; t += STEP) {
+      autopilot(race.car, race.track, race.progress.s, { cornerGrip: 60 });
+      Object.assign(race.car.input, { throttle: 1, brake: 0 });
+      race.step();
+    }
+    assert.equal(race.player.falls, 0, `fell near ${race.car.pos.toArray().map((v) => v.toFixed(1))}`);
+  });
+}
