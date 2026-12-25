@@ -1,7 +1,7 @@
 // Builds the public version and packs it into release/desk-racers-<version>.zip
 // with index.html at the top level, ready for itch.io. Run: npm run zip
 import { readFileSync, readdirSync, mkdirSync, statSync, writeFileSync } from 'node:fs';
-import { join, relative, sep } from 'node:path';
+import { basename, join, relative, sep } from 'node:path';
 import { crc32, deflateRawSync } from 'node:zlib';
 import { build } from 'vite';
 
@@ -15,11 +15,15 @@ const dist = join(root, 'dist');
 const { version } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 await build({ root, mode: 'release', logLevel: 'warn', build: { outDir: dist, emptyOutDir: true } });
 
-const files = readdirSync(dist, { recursive: true, withFileTypes: true })
+const all = readdirSync(dist, { recursive: true, withFileTypes: true })
   .filter((e) => e.isFile())
   .map((e) => join(e.parentPath, e.name))
   .map((full) => ({ name: relative(dist, full).split(sep).join('/'), data: readFileSync(full) }))
   .sort((a, b) => a.name.localeCompare(b.name));
+// Models that the game code never mentions, such as style samples, stay out.
+const code = all.filter((f) => f.name.endsWith('.js')).map((f) => f.data.toString()).join('\n');
+const files = all.filter((f) => !f.name.startsWith('models/') || code.includes(basename(f.name)));
+for (const f of all) if (!files.includes(f)) console.log(`left out (not used by the game yet): ${f.name}`);
 
 const total = files.reduce((n, f) => n + f.data.length, 0);
 const problems = [];
